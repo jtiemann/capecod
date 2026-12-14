@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cape Cod Dunes — The Night of the Storm</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Cinematic Intro Overlay (renders over live stormy 3D Cape Cod scene) -->
+  <div id="intro-overlay" class="overlay visible">
+    <div class="intro-card">
+      <div class="eyebrow">CAPE COD, MASSACHUSETTS &bull; 2:15 AM</div>
+      <h1>The Night of the Storm</h1>
+      <p class="story-lead">
+        A sudden Atlantic squall tears across the sand dunes, whipping the beige family tent in the hollow below.
+        Up on the ridge, the blue Impala station wagon sits idling with its headlights cutting through the rain.
+      </p>
+      <p class="story-cast">
+        Climb down the dune and — with Mom's help — bring <strong>Mike (9)</strong>, <strong>Ellen (7)</strong>,
+        and the 3-year-old twins <strong>Katy</strong> &amp; <strong>Jon</strong> safely up to the car to go back to sleep.
+      </p>
+      <div class="controls-grid">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Climb Dune</span></div>
+        <div><kbd>Mouse</kbd> / <kbd>&larr;&rarr;</kbd> <span>Look &amp; Aim Beam</span></div>
+        <div><kbd>Shift</kbd> <span>Brace Against Gust</span></div>
+        <div><kbd>E</kbd> <span>Carry / Tuck Into Car</span></div>
+        <div><kbd>F</kbd> <span>Flashlight</span></div>
+        <div><kbd>V</kbd> <span>3rd / 1st Person</span></div>
+      </div>
+      <button id="start-btn" class="primary-btn">Step Into the Storm</button>
+    </div>
+  </div>
+
+  <!-- Minimal In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top-Left: Family Safety Tracker -->
+    <aside class="panel family-panel">
+      <div class="panel-header">
+        <span class="panel-title">Family Shelter</span>
+        <span id="trip-counter" class="trip-pill">Trip 1 / 4</span>
+      </div>
+      <ul class="family-list" id="family-list">
+        <li data-member="mike"><span class="dot"></span><span class="name">Mike <small>(9)</small></span><span class="status">In Beige Tent</span></li>
+        <li data-member="ellen"><span class="dot"></span><span class="name">Ellen <small>(7)</small></span><span class="status">In Beige Tent</span></li>
+        <li data-member="katy"><span class="dot"></span><span class="name">Katy <small>(3)</small></span><span class="status">In Beige Tent</span></li>
+        <li data-member="jon"><span class="dot"></span><span class="name">Jon <small>(3)</small></span><span class="status">Fast Asleep</span></li>
+        <li data-member="mom" class="mom-row"><span class="dot"></span><span class="name">Mom</span><span class="status">In Beige Tent</span></li>
+      </ul>
+    </aside>
+
+    <!-- Top-Center: Objective Banner -->
+    <div id="objective-banner" class="objective-banner">
+      <div class="obj-label">CURRENT OBJECTIVE</div>
+      <div id="objective-text" class="obj-text">Climb down the dune to the beige family tent</div>
+    </div>
+
+    <!-- Top-Right: Quick Toggles -->
+    <div class="top-controls">
+      <button id="cam-btn" class="icon-btn" title="Switch Camera View (V)">View: 3rd Person</button>
+      <button id="mute-btn" class="icon-btn" title="Mute / Unmute Audio (M)">Audio: On</button>
+    </div>
+
+    <!-- Gust Warning Toast -->
+    <div id="gust-warning" class="gust-warning hidden">
+      <span class="gust-icon">&#127788;</span>
+      <span id="gust-text">STRONG GUST BUILDING &mdash; HOLD [SHIFT] TO BRACE!</span>
+    </div>
+
+    <!-- Story Dialogue Subtitle -->
+    <div id="subtitle-box" class="subtitle-box hidden">
+      <div id="subtitle-speaker" class="subtitle-speaker">Mom</div>
+      <div id="subtitle-text" class="subtitle-text"></div>
+    </div>
+
+    <!-- Contextual Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden">
+      <kbd>E</kbd>
+      <span id="interact-text">Talk to Mom</span>
+    </div>
+
+    <!-- Bottom-Right: Footing, Wind & Jon Sleep Realism Readout -->
+    <div class="panel telemetry-panel">
+      <div class="meter-row">
+        <span class="meter-label">Sand Footing</span>
+        <div class="meter-bar"><div id="footing-fill" class="meter-fill footing"></div></div>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Storm Wind</span>
+        <div class="meter-bar"><div id="wind-fill" class="meter-fill wind"></div></div>
+      </div>
+      <div id="jon-sleep-row" class="jon-sleep-row hidden">
+        <span class="sleep-badge">&#128164; Jon's Sleep: <strong>Unbothered (100% Fast Asleep)</strong></span>
+      </div>
+      <div class="mini-hints">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Shift</kbd> Brace</span>
+        <span><kbd>F</kbd> Light</span>
+        <span><kbd>V</kbd> View</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cozy Epilogue Overlay -->
+  <div id="epilogue-overlay" class="overlay hidden">
+    <div class="epilogue-card">
+      <div class="eyebrow">SAFE INSIDE THE BLUE IMPALA STATION WAGON</div>
+      <h2>Everyone Made It Out of the Storm</h2>
+      <p class="epilogue-quote">
+        Rain drums softly across the long blue roof as the windshield wipers sweep steadily against the Cape Cod gale.
+        Mike and Ellen are curled up asleep on the middle bench, Katy is tucked warm under the plaid quilt in the back&hellip;
+        and right beside her, <strong>3-year-old Jon never even woke up.</strong>
+      </p>
+      <div class="epilogue-stats" id="epilogue-stats"></div>
+      <div class="epilogue-actions">
+        <button id="inspect-btn" class="secondary-btn">Watch Storm From Outside</button>
+        <button id="replay-btn" class="primary-btn">Replay the Night</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Return Button when inspecting finale scene -->
+  <div id="inspect-controls" class="inspect-controls hidden">
+    <span>Drag to orbit around the blue Impala &bull; Everyone is fast asleep inside</span>
+    <button id="show-card-btn" class="icon-btn">Show Memory Card</button>
+    <button id="replay-btn-2" class="icon-btn accent">Replay</button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
